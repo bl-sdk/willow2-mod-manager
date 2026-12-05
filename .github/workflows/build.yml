@@ -197,7 +197,7 @@ jobs:
       uses: actions/checkout@v6
 
     - name: Check spelling
-      uses: crate-ci/typos@master
+      uses: crate-ci/typos@main
 
   pyright:
     runs-on: ubuntu-latest
