@@ -402,12 +402,28 @@ def import_mods(mods_to_import: Collection[ModInfo]) -> None:
         except Exception as ex:  # noqa: BLE001
             logging.error(f"Failed to import mod '{mod.module}'")
 
-            tb = traceback.extract_tb(ex.__traceback__)
-            if not FULL_TRACEBACKS:
-                tb = tb[-1:]
+            # In weird circumstances, the traceback functions themselves can throw an exception
+            try:
+                tb = traceback.extract_tb(ex.__traceback__)
+                if not FULL_TRACEBACKS:
+                    tb = tb[-1:]
 
-            logging.error("".join(traceback.format_exception_only(ex)))
-            logging.error("".join(traceback.format_list(tb)))
+                logging.error("".join(traceback.format_exception_only(ex)))
+                logging.error("".join(traceback.format_list(tb)))
+            except Exception as ex2:  # noqa: BLE001
+                logging.error("...and failed to format the exception explaining why")
+
+                # Try remove any chaining to prevent re-formatting the original exception
+                ex2.__cause__ = None
+                ex2.__context__ = None
+                ex2.__suppress_context__ = True
+
+                try:
+                    logging.error("".join(traceback.format_exception(ex2)))
+                except Exception:  # noqa: BLE001
+                    logging.error(
+                        "...and also failed to format the formatting exception - giving up now",
+                    )
 
 
 def hookup_warnings() -> None:
