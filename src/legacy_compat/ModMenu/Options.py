@@ -1,9 +1,9 @@
-# ruff: noqa: N802, N803, D102, N999
+# ruff: noqa: N802, N803, N999
 
 from abc import ABC, abstractmethod
 from dataclasses import KW_ONLY, dataclass
 from reprlib import recursive_repr
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 from legacy_compat import legacy_compat
 from mods_base import (
@@ -23,7 +23,7 @@ from .DeprecationHelper import NameChangeMsg, PrintWarning
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    from ModObjects import SDKMod
+    from .ModObjects import SDKMod
 
 __all__: tuple[str, ...] = (
     "Base",
@@ -64,13 +64,14 @@ class Value[T](Base):
 
 
 class Hidden[T](Value[T]):
+    @override
     def __init__(
         self,
         Caption: str,
         Description: str = "",
         StartingValue: T = None,
         *,
-        IsHidden: bool = True,  # noqa: ARG002
+        IsHidden: bool = True,
     ) -> None:
         self.Caption = Caption
         self.Description = Description
@@ -78,6 +79,7 @@ class Hidden[T](Value[T]):
         self.StartingValue = StartingValue
 
     @property
+    @override
     def IsHidden(self) -> bool:
         return True
 
@@ -191,8 +193,10 @@ class Spinner(Value[str]):
         )
 
 
-class Boolean(Spinner, Value[bool]):  # pyright: ignore[reportGeneralTypeIssues]
+class Boolean(Spinner, Value[bool]):  # pyright: ignore[reportGeneralTypeIssues]  # pyrefly: ignore[invalid-inheritance]
+    # pyrefly: ignore[bad-override]
     StartingValue: bool
+    # pyrefly: ignore[bad-override-mutable-attribute]
     Choices: tuple[str, str]
 
     _current_value: bool
@@ -221,7 +225,8 @@ class Boolean(Spinner, Value[bool]):  # pyright: ignore[reportGeneralTypeIssues]
             )
 
     @property
-    def CurrentValue(self) -> bool:
+    @override
+    def CurrentValue(self) -> bool:  # pyrefly: ignore[bad-override-mutable-attribute]
         return self._current_value
 
     @CurrentValue.setter
@@ -287,6 +292,7 @@ class _NestedProxy(NestedOption):
     on_enter: Callable[[_NestedProxy], None] | None = None
 
     @property
+    @override
     def children(self) -> Sequence[BaseOption]:  # pyright: ignore[reportIncompatibleVariableOverride]
         if self.on_enter is not None:
             self.on_enter(self)

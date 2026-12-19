@@ -3,7 +3,7 @@ import json
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from functools import update_wrapper
-from typing import TYPE_CHECKING, Any, Concatenate, Self
+from typing import TYPE_CHECKING, Concatenate, Self
 
 from unrealsdk.unreal import UObject
 
@@ -25,13 +25,13 @@ class NetworkFunction[**WrappedParams = ..., **CallingParams = ...](ABC):
     def __post_init__(self) -> None:
         update_wrapper(self, self.__wrapped__)
 
-        if self.network_identifier is None:  # type: ignore
+        if self.network_identifier is None:  # pyright: ignore[reportUnnecessaryComparison]
             module_name = (
                 "unknown_module"
                 if (module := inspect.getmodule(self.__wrapped__)) is None
                 else module.__name__
             )
-            self.network_identifier = f"{module_name}:{self.__wrapped__.__qualname__}"
+            self.network_identifier = f"{module_name}:{self.__wrapped__.__qualname__}"  # pyrefly: ignore[attribute-assign-on-never]
 
     def enable(self) -> None:
         """Enables listening for this function's network messages."""
@@ -100,7 +100,7 @@ class _EmptyEncoder:
     def _encode_message(self) -> str:
         return ""
 
-    def _decode_message_and_run(self, msg: str) -> None:  # noqa: ARG002
+    def _decode_message_and_run(self, msg: str) -> None:  # noqa: ARG002  # pyrefly: ignore[unused-parameter]
         self.__wrapped__()
 
 
@@ -114,10 +114,10 @@ class _StringEncoder:
         self.__wrapped__(msg)
 
 
-class _JsonEncoder:
+class _JsonEncoder[**P]:
     __wrapped__: Callable[..., None]
 
-    def _encode_message(self, *args: Any, **kwargs: Any) -> str:
+    def _encode_message(self, *args: P.args, **kwargs: P.kwargs) -> str:
         return json.dumps([list(args), kwargs], indent=None, separators=(",", ":"))
 
     def _decode_message_and_run(self, msg: str) -> None:
@@ -144,9 +144,9 @@ class broadcast:  # noqa: N801
 
     @dataclass
     class json_message[**P](  # noqa: N801
-        _JsonEncoder,
+        _JsonEncoder[P],
         _Transmitter[P],
-        NetworkFunction[P, Concatenate[UObject, P]],
+        NetworkFunction[P, P],
     ): ...
 
 
@@ -173,9 +173,9 @@ class host:  # noqa: N801
 
     @dataclass
     class json_message[**P](  # noqa: N801
-        _JsonEncoder,
+        _JsonEncoder[P],
         _Transmitter[P],
-        NetworkFunction[P, Concatenate[UObject, P]],
+        NetworkFunction[P, P],
     ): ...
 
 
@@ -212,7 +212,7 @@ class targeted:  # noqa: N801
 
     @dataclass
     class json_message[**P](  # noqa: N801
-        _JsonEncoder,
+        _JsonEncoder[P],
         _Transmitter[P],
         NetworkFunction[P, Concatenate[UObject, P]],
     ): ...

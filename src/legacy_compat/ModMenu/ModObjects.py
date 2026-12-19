@@ -9,7 +9,7 @@ from abc import ABCMeta
 from dataclasses import dataclass, field
 from enum import Enum, Flag, IntEnum, auto
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, cast, override
 
 from legacy_compat import legacy_compat
 from mods_base import (
@@ -29,6 +29,7 @@ from mods_base import (
 
 from . import HookManager, KeybindManager, Options
 from .NetworkManager import NetworkArgsDict, RegisterNetworkMethods, UnregisterNetworkMethods
+lazy from .SettingsManager import LoadModSettings
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -47,10 +48,12 @@ __all__: tuple[str, ...] = (
 
 # Wrapper class to auto register the new mod object when a legacy mod is added to the list
 class _LegacyModList(list["SDKMod"]):
+    @override
     def append(self, mod: SDKMod) -> None:
         super().append(mod)
         register_mod(mod.new_mod_obj)
 
+    @override
     def remove(self, mod: SDKMod) -> None:
         super().remove(mod)
         deregister_mod(mod.new_mod_obj)
@@ -93,6 +96,7 @@ class _NewMod(Mod):
     suppress_mod_option_changed: bool = field(init=False, default=False)
 
     @property
+    @override
     def name(self) -> str:
         return self.legacy_mod.Name
 
@@ -101,6 +105,7 @@ class _NewMod(Mod):
         self.legacy_mod.Name = val
 
     @property
+    @override
     def author(self) -> str:
         return self.legacy_mod.Author
 
@@ -109,6 +114,7 @@ class _NewMod(Mod):
         self.legacy_mod.Author = val
 
     @property
+    @override
     def description(self) -> str:
         return self.legacy_mod.Description
 
@@ -117,6 +123,7 @@ class _NewMod(Mod):
         self.legacy_mod.Description = val
 
     @property
+    @override
     def version(self) -> str:
         return self.legacy_mod.Version
 
@@ -125,6 +132,7 @@ class _NewMod(Mod):
         self.legacy_mod.Version = val
 
     @property
+    @override
     def mod_type(self) -> ModType:
         return (
             ModType.Library
@@ -141,6 +149,7 @@ class _NewMod(Mod):
                 self.legacy_mod.Priority = ModPriorities.Library
 
     @property
+    @override
     def supported_games(self) -> Game:
         return self.legacy_mod.SupportedGames
 
@@ -156,6 +165,7 @@ class _NewMod(Mod):
     _cached_keybinds: list[KeybindType] = field(default_factory=list[KeybindType])
 
     @property
+    @override
     def keybinds(self) -> Sequence[KeybindType]:
         current_legacy_binds = list(self.legacy_mod.Keybinds)
 
@@ -187,6 +197,7 @@ class _NewMod(Mod):
         raise NotImplementedError("Unable to set keybinds on legacy sdk mod")
 
     @property
+    @override
     def options(self) -> Sequence[BaseOption]:
         options = Options.convert_option_list_to_new_style_options(
             self.legacy_mod.Options,
@@ -219,6 +230,7 @@ class _NewMod(Mod):
     _enabling_locked: bool = False
 
     @property
+    @override
     def enabling_locked(self) -> bool:
         if not self._enabling_locked:
             return False
@@ -231,6 +243,7 @@ class _NewMod(Mod):
         self._enabling_locked = val
 
     @property
+    @override
     def auto_enable(self) -> bool:
         # During the default save mod settings function, return true for both types of saving,
         # to make sure that we add it to the settings file
@@ -260,6 +273,7 @@ class _NewMod(Mod):
         # reference to this object first
         # It's called in the metaclass instead
 
+    @override
     def load_settings(self) -> None:
         # We don't want to call mod option changed while loading settings, need to mark that
         self.suppress_mod_option_changed = True
@@ -268,6 +282,7 @@ class _NewMod(Mod):
         finally:
             self.suppress_mod_option_changed = False
 
+    @override
     def get_status(self) -> str:
         if Game.get_current() not in self.supported_games:
             return "<font color='#ffff00'>Incompatible</font>"
@@ -354,10 +369,13 @@ class _LegacyModMeta(ABCMeta):
         new_mod.on_disable = on_disable
 
         # In case some of the old mod logic calls enable, we need to redirect that to the new enable
-        instance.Enable = new_mod.enable
-        instance.Disable = new_mod.disable
+        instance.Enable = new_mod.enable  # pyrefly: ignore[method-assign]
+        instance.Disable = new_mod.disable  # pyrefly: ignore[method-assign]
 
         return instance
+
+
+type _OptionsBase = Options.Base
 
 
 class _LegacyMod(metaclass=_LegacyModMeta):
@@ -373,7 +391,7 @@ class _LegacyMod(metaclass=_LegacyModMeta):
 
     Status: str | None = None
     SettingsInputs: dict[str, str] = {"Enter": "Enable"}  # noqa: RUF012 - mistake in the original we're stuck with
-    Options: Sequence[Options.Base] = []
+    Options: Sequence[_OptionsBase] = []
     Keybinds: Sequence[KeybindManager.Keybind] = []
 
     server_functions: set[Callable[..., None]] = set()  # noqa: RUF012
@@ -409,7 +427,7 @@ class _LegacyMod(metaclass=_LegacyModMeta):
     ) -> None:
         pass
 
-    def ModOptionChanged(self, option: Options.Base, new_value: Any) -> None:
+    def ModOptionChanged(self, option: _OptionsBase, new_value: Any) -> None:
         pass
 
     @staticmethod
@@ -422,6 +440,3 @@ class _LegacyMod(metaclass=_LegacyModMeta):
 
 
 SDKMod = _LegacyMod
-
-# Avoid circular import
-from .SettingsManager import LoadModSettings  # noqa: E402

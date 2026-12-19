@@ -1,5 +1,5 @@
 from dataclasses import KW_ONLY, dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, override
 
 from mods_base import (
     BaseOption,
@@ -193,7 +193,8 @@ class ModOptionsDataProvider(OptionsDataProvider):
                 case _:
                     pass
 
-    def populate(self, data_provider: UObject, the_list: UObject) -> None:  # noqa: D102
+    @override
+    def populate(self, data_provider: UObject, the_list: UObject) -> None:
         super().populate(data_provider, the_list)
 
         if not self.any_keybind_visible(self.options):
@@ -232,7 +233,8 @@ class ModOptionsDataProvider(OptionsDataProvider):
 
         return localized_key
 
-    def populate_keybind_keys(self, data_provider: UObject) -> None:  # noqa: D102
+    @override
+    def populate_keybind_keys(self, data_provider: UObject) -> None:
         controller_mapping_clip = data_provider.ControllerMappingClip
         controller_mapping_clip.EmptyKeyData()
 
@@ -245,7 +247,8 @@ class ModOptionsDataProvider(OptionsDataProvider):
             localized_key = self.localize_keybind_key(self.drawn_keybinds[idx], data_provider)
             key.Object = controller_mapping_clip.AddKeyData(key.Tag, key.Caption, localized_key)
 
-    def handle_key_rebind(self, data_provider: UObject, key: str) -> None:  # noqa: D102
+    @override
+    def handle_key_rebind(self, data_provider: UObject, key: str) -> None:
         idx: int = data_provider.CurrentKeyBindSelection
 
         key_entry: WrappedStruct
@@ -261,7 +264,8 @@ class ModOptionsDataProvider(OptionsDataProvider):
         key_entry.Object.SetString("value", self.localize_keybind_key(option, data_provider))
         data_provider.ControllerMappingClip.InvalidateKeyData()
 
-    def handle_reset_keybinds(self) -> None:  # noqa: D102
+    @override
+    def handle_reset_keybinds(self) -> None:
         for keybind in self.drawn_keybinds.values():
             if not keybind.is_rebindable:
                 continue

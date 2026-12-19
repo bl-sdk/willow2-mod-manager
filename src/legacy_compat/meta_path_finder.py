@@ -3,7 +3,7 @@ from importlib.abc import FileLoader, SourceLoader
 from importlib.machinery import ModuleSpec, PathFinder, SourceFileLoader
 from importlib.util import spec_from_file_location
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, override
 
 from .source_replacements import ALL_SOURCE_REPLACEMENTS, SourceReplacement
 
@@ -22,8 +22,14 @@ class StringSourceLoader(SourceFileLoader):
         super().__init__(fullname, path)
         self.source = source
 
-    def get_data(self, path: str) -> bytes:  # noqa: ARG002, D102
+    @override
+    def get_data(self, path: str) -> bytes:
         return self.source
+
+    if TYPE_CHECKING:
+        # SourceFileLoader inherits from FileLoader, which defines this, but pyrefly isn't seeing it
+        def load_module(self, fullname: str | None = None) -> ModuleType:  # noqa: D102
+            return super(FileLoader).load_module(fullname)
 
 
 def spec_from_string(fullname: str, source: bytes) -> ModuleSpec | None:
@@ -49,8 +55,14 @@ class ReplacementSourceLoader(FileLoader, SourceLoader):  # type: ignore
         super().__init__(fullname, path)
         self.replacements = replacements
 
-    def get_data(self, path: str) -> bytes:  # noqa: D102
+    @override
+    def get_data(self, path: str) -> bytes:
         return self.replacements.apply(path)
+
+    if TYPE_CHECKING:
+        # No idea how pyrefly isn't seeing this function now...
+        def load_module(self, fullname: str | None = None) -> ModuleType:  # noqa: D102
+            return super(FileLoader).load_module(fullname)
 
 
 def spec_with_replacements(

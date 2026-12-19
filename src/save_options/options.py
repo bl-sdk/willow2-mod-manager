@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import Any, cast, override
 
 from unrealsdk import make_struct
 from unrealsdk.hooks import Type, prevent_hooking_direct_calls
@@ -191,6 +191,7 @@ class HiddenSaveOption[J: JSON](SaveOption, HiddenOption[J]):
         mod: The mod this option stores it's settings in, or None if not (yet) associated with one.
     """
 
+    @override
     def save(self) -> None:
         """Triggers a save of current save option values to the character save file."""
 
