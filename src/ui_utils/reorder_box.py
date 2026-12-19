@@ -1,6 +1,6 @@
 import warnings
 from dataclasses import KW_ONLY, dataclass, field
-from typing import TYPE_CHECKING, Any, Literal, Self
+from typing import TYPE_CHECKING, Any, Literal, Self, override
 
 from unrealsdk.hooks import Block
 
@@ -38,6 +38,7 @@ class ReorderBox(OptionBox):
     """
 
     @staticmethod
+    @override
     def create_tooltip_string(
         enter_message: str = "Select",
         esc_message: str = "Cancel",
@@ -74,6 +75,7 @@ class ReorderBox(OptionBox):
 
     # Stub properties from parent class
 
+    # pyrefly: ignore[missing-override-decorator]
     prevent_cancelling: Literal[False] = field(init=False, default=False)  # pyright: ignore[reportRedeclaration, reportAssignmentType]
 
     @property
@@ -85,6 +87,7 @@ class ReorderBox(OptionBox):
         if not isinstance(value, property) and value:  # pyright: ignore[reportUnnecessaryIsInstance]
             warnings.warn("Cannot prevent cancelling on a ReorderBox", stacklevel=2)
 
+    # pyrefly: ignore[missing-override-decorator]
     on_select: None = field(init=False, default=None)  # pyright: ignore[reportRedeclaration, reportAssignmentType]
 
     @property
@@ -97,6 +100,7 @@ class ReorderBox(OptionBox):
             warnings.warn("Cannot set a select callback on a ReorderBox", stacklevel=2)
 
     # Really just redefining this for a different docstring
+    @override
     def get_selected_button(self) -> OptionBoxButton:
         """
         While the option box is open, gets which button the user has selected.
@@ -109,6 +113,7 @@ class ReorderBox(OptionBox):
         """
         return super().get_selected_button()
 
+    @override
     def _create_pages(self) -> None:
         # Every page has all args common *except* for the buttons
         kwargs: dict[str, Any] = {
@@ -144,6 +149,7 @@ class ReorderBox(OptionBox):
 
             self._pages = [Page(buttons=group, **kwargs) for group in button_groups]
 
+    @override
     def _paging_on_select(self, _: Page, button: OptionBoxButton) -> None:
         if self._is_currently_moving:
             button.name = button.name[3:-3]
@@ -157,6 +163,7 @@ class ReorderBox(OptionBox):
 
         self.show(button)
 
+    @override
     def _paging_on_input(  # noqa: C901
         self,
         _: Page,

@@ -1,9 +1,9 @@
-# ruff: noqa: N802, N803, D102, N999
+# ruff: noqa: N802, N803, N999
 
 from abc import ABC, abstractmethod
 from dataclasses import KW_ONLY, dataclass
 from reprlib import recursive_repr
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 from legacy_compat import legacy_compat
 from mods_base import (
@@ -78,6 +78,7 @@ class Hidden[T](Value[T]):
         self.StartingValue = StartingValue
 
     @property
+    @override
     def IsHidden(self) -> bool:
         return True
 
@@ -221,6 +222,7 @@ class Boolean(Spinner, Value[bool]):  # pyright: ignore[reportGeneralTypeIssues]
             )
 
     @property
+    @override
     def CurrentValue(self) -> bool:
         return self._current_value
 
@@ -287,6 +289,7 @@ class _NestedProxy(NestedOption):
     on_enter: Callable[[_NestedProxy], None] | None = None
 
     @property
+    @override
     def children(self) -> Sequence[BaseOption]:  # pyright: ignore[reportIncompatibleVariableOverride]
         if self.on_enter is not None:
             self.on_enter(self)
