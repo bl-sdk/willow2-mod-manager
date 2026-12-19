@@ -678,17 +678,17 @@ _wrapped_struct_structType = property(  # noqa: N816
 
 @contextmanager
 def _unreal_method_compat_handler() -> Generator[None]:
-    UObject.__getattr__ = _uobject_getattr
-    UObject.__getattribute__ = _uobject_getattribute
-    UObject.__setattr__ = _uobject_setattr
-    UObject.__repr__ = _uobject_repr
+    UObject.__getattr__ = _uobject_getattr  # pyrefly: ignore[method-assign]
+    UObject.__getattribute__ = _uobject_getattribute  # pyrefly: ignore[method-assign]
+    UObject.__setattr__ = _uobject_setattr  # pyrefly: ignore[method-assign]
+    UObject.__repr__ = _uobject_repr  # pyrefly: ignore[method-assign]
 
-    WrappedStruct.__getattr__ = _struct_getattr
-    WrappedStruct.__setattr__ = _struct_setattr
+    WrappedStruct.__getattr__ = _struct_getattr  # pyrefly: ignore[method-assign]
+    WrappedStruct.__setattr__ = _struct_setattr  # pyrefly: ignore[method-assign]
 
-    WrappedArray.__getitem__ = _array_getitem  # type: ignore
-    WrappedArray.__setitem__ = _array_setitem  # type: ignore
-    BoundFunction.__call__ = _boundfunc_call
+    WrappedArray.__getitem__ = _array_getitem  # pyrefly: ignore[method-assign, bad-assignment]
+    WrappedArray.__setitem__ = _array_setitem  # pyrefly: ignore[method-assign, bad-assignment]
+    BoundFunction.__call__ = _boundfunc_call  # pyrefly: ignore[method-assign]
 
     UObject.FindObjectsContaining = _uobject_find_objects_containing  # type: ignore
     UObject.GetAddress = UObject._get_address  # type: ignore
@@ -702,17 +702,17 @@ def _unreal_method_compat_handler() -> Generator[None]:
     try:
         yield
     finally:
-        UObject.__getattr__ = _default_object_getattr
-        UObject.__getattribute__ = _default_object_getattribute
-        UObject.__setattr__ = _default_object_setattr
-        UObject.__repr__ = _default_object_repr
+        UObject.__getattr__ = _default_object_getattr  # pyrefly: ignore[method-assign]
+        UObject.__getattribute__ = _default_object_getattribute  # pyrefly: ignore[method-assign]
+        UObject.__setattr__ = _default_object_setattr  # pyrefly: ignore[method-assign]
+        UObject.__repr__ = _default_object_repr  # pyrefly: ignore[method-assign]
 
-        WrappedStruct.__getattr__ = _default_struct_getattr
-        WrappedStruct.__setattr__ = _default_struct_setattr
+        WrappedStruct.__getattr__ = _default_struct_getattr  # pyrefly: ignore[method-assign]
+        WrappedStruct.__setattr__ = _default_struct_setattr  # pyrefly: ignore[method-assign]
 
-        WrappedArray.__getitem__ = _default_array_getitem
-        WrappedArray.__setitem__ = _default_array_setitem
-        BoundFunction.__call__ = _default_func_call
+        WrappedArray.__getitem__ = _default_array_getitem  # pyrefly: ignore[method-assign, bad-assignment]
+        WrappedArray.__setitem__ = _default_array_setitem  # pyrefly: ignore[method-assign]
+        BoundFunction.__call__ = _default_func_call  # pyrefly: ignore[method-assign]
 
         del UObject.FindObjectsContaining  # type: ignore
         del UObject.GetAddress  # type: ignore

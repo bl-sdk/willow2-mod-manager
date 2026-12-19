@@ -163,6 +163,7 @@ def convert_to_new_style_keybind(
         is_rebindable=bind.IsRebindable,
         event_filter=event_filter,
     )
+    # pyrefly: ignore[method-assign]
     new_bind._rebind = set_key  # pyright: ignore[reportPrivateUsage]
     new_bind.default_key = None if bind.DefaultKey == "None" else bind.DefaultKey
     return new_bind

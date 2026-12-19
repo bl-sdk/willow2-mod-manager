@@ -368,8 +368,8 @@ class _LegacyModMeta(ABCMeta):
         new_mod.on_disable = on_disable
 
         # In case some of the old mod logic calls enable, we need to redirect that to the new enable
-        instance.Enable = new_mod.enable
-        instance.Disable = new_mod.disable
+        instance.Enable = new_mod.enable  # pyrefly: ignore[method-assign]
+        instance.Disable = new_mod.disable  # pyrefly: ignore[method-assign]
 
         return instance
 
