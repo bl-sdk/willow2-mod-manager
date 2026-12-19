@@ -199,6 +199,18 @@ jobs:
     - name: Check spelling
       uses: crate-ci/typos@main
 
+  pyrefly:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository and submodules
+      uses: actions/checkout@v6
+      with:
+        submodules: recursive
+
+    - name: Run pyrefly
+      uses: pyrefly-org/pyrefly@main
+
   pyright:
     runs-on: ubuntu-latest
 
@@ -272,6 +284,7 @@ jobs:
       - clang-tidy
       - clang-format
       - spelling
+      - pyrefly
       - pyright
       - ruff
 
@@ -308,6 +321,7 @@ jobs:
       - clang-tidy
       - clang-format
       - spelling
+      - pyrefly
       - pyright
       - ruff
 
