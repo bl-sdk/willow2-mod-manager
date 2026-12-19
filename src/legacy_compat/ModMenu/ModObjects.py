@@ -29,6 +29,7 @@ from mods_base import (
 
 from . import HookManager, KeybindManager, Options
 from .NetworkManager import NetworkArgsDict, RegisterNetworkMethods, UnregisterNetworkMethods
+lazy from .SettingsManager import LoadModSettings
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -374,6 +375,9 @@ class _LegacyModMeta(ABCMeta):
         return instance
 
 
+type _OptionsBase = Options.Base
+
+
 class _LegacyMod(metaclass=_LegacyModMeta):
     Name: str
     Author: str = "Unknown"
@@ -387,7 +391,7 @@ class _LegacyMod(metaclass=_LegacyModMeta):
 
     Status: str | None = None
     SettingsInputs: dict[str, str] = {"Enter": "Enable"}  # noqa: RUF012 - mistake in the original we're stuck with
-    Options: Sequence[Options.Base] = []
+    Options: Sequence[_OptionsBase] = []
     Keybinds: Sequence[KeybindManager.Keybind] = []
 
     server_functions: set[Callable[..., None]] = set()  # noqa: RUF012
@@ -423,7 +427,7 @@ class _LegacyMod(metaclass=_LegacyModMeta):
     ) -> None:
         pass
 
-    def ModOptionChanged(self, option: Options.Base, new_value: Any) -> None:
+    def ModOptionChanged(self, option: _OptionsBase, new_value: Any) -> None:
         pass
 
     @staticmethod
@@ -436,6 +440,3 @@ class _LegacyMod(metaclass=_LegacyModMeta):
 
 
 SDKMod = _LegacyMod
-
-# Avoid circular import
-from .SettingsManager import LoadModSettings  # noqa: E402

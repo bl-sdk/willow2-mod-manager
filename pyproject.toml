@@ -12,6 +12,14 @@ preset = "strict"
 python-platform = "win32"
 python-version = "3.15"
 
+project-includes = ["src"]
+search-path = ["stubs"]
+ignore-missing-imports = [
+    "debugpy.*",
+    "_pydevd_bundle.*",
+    "ipykernel.*",
+]
+
 [tool.ruff]
 target-version = "py315"
 line-length = 100

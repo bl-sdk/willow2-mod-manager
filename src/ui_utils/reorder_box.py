@@ -64,6 +64,8 @@ class ReorderBox(OptionBox):
 
     _: KW_ONLY
     tooltip: str = field(default=create_tooltip_string())
+
+    # pyrefly: ignore[bad-override-mutable-attribute]
     buttons: MutableSequence[OptionBoxButton] = field(  # pyright: ignore[reportIncompatibleVariableOverride]
         default_factory=list[OptionBoxButton],
         repr=False,

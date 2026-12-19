@@ -331,7 +331,7 @@ class OptionsDataProvider(DataProvider):
             case SliderOption():
                 # Unfortunately, all values we get back from the hook are integers - so checking
                 # `option.is_integer` is redundant
-                option.value = int(new_value)
+                option.value = int(new_value)  # pyrefly: ignore[unnecessary-type-conversion]
                 return True
 
             case _:

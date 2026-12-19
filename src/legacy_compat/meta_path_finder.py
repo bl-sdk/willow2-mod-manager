@@ -26,6 +26,11 @@ class StringSourceLoader(SourceFileLoader):
     def get_data(self, path: str) -> bytes:
         return self.source
 
+    if TYPE_CHECKING:
+        # SourceFileLoader inherits from FileLoader, which defines this, but pyrefly isn't seeing it
+        def load_module(self, fullname: str | None = None) -> ModuleType:  # noqa: D102
+            return super(FileLoader).load_module(fullname)
+
 
 def spec_from_string(fullname: str, source: bytes) -> ModuleSpec | None:
     """
@@ -53,6 +58,11 @@ class ReplacementSourceLoader(FileLoader, SourceLoader):  # type: ignore
     @override
     def get_data(self, path: str) -> bytes:
         return self.replacements.apply(path)
+
+    if TYPE_CHECKING:
+        # No idea how pyrefly isn't seeing this function now...
+        def load_module(self, fullname: str | None = None) -> ModuleType:  # noqa: D102
+            return super(FileLoader).load_module(fullname)
 
 
 def spec_with_replacements(

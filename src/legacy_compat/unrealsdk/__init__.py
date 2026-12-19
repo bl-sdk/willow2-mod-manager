@@ -21,7 +21,7 @@ from unrealsdk.hooks import (
     Block,
     Type,
     add_hook,
-    inject_next_call,  # pyright: ignore[reportDeprecated]
+    inject_next_call,  # pyright: ignore[reportDeprecated]  # pyrefly: ignore[deprecated]
     log_all_calls,
     remove_hook,
 )
@@ -118,7 +118,7 @@ def FindObject(Class: str | UClass, ObjectFullName: str, /) -> UObject | None:
         return None
 
 
-def FindClass(ClassName: str, Lookup: bool = False) -> UClass | None:  # noqa: ARG001
+def FindClass(ClassName: str, Lookup: bool = False) -> UClass | None:  # noqa: ARG001  # pyrefly: ignore[unused-parameter]
     try:
         return find_class(ClassName, False)
     except ValueError:
@@ -138,11 +138,11 @@ def ConstructObject(  # noqa: PLR0917
     Outer: UObject | None = ENGINE,
     Name: str = "None",
     SetFlags: int = 1,
-    InternalSetFlags: int = 0,  # noqa: ARG001
+    InternalSetFlags: int = 0,  # noqa: ARG001  # pyrefly: ignore[unused-parameter]
     Template: UObject | None = None,
-    Error: None = None,  # noqa: ARG001
-    InstanceGraph: None = None,  # noqa: ARG001
-    bAssumeTemplateIsArchetype: int = 0,  # noqa: ARG001
+    Error: None = None,  # noqa: ARG001  # pyrefly: ignore[unused-parameter]
+    InstanceGraph: None = None,  # noqa: ARG001  # pyrefly: ignore[unused-parameter]
+    bAssumeTemplateIsArchetype: int = 0,  # noqa: ARG001  # pyrefly: ignore[unused-parameter]
 ) -> UObject | None:
     try:
         return construct_object(Class, Outer, Name, SetFlags, Template)
@@ -234,7 +234,7 @@ def DoInjectedCallNext() -> None:
     # However, in truth, any call from Python to unreal skipped hooks, so calling it actually
     # skipped the *second* unreal function call.
     # Since this was basically never useful, try change the behaviour to what people assumed
-    inject_next_call()  # pyright: ignore[reportDeprecated]
+    inject_next_call()  # pyright: ignore[reportDeprecated]  # pyrefly: ignore[deprecated]
 
 
 def LogAllCalls(should_log: bool, /) -> None:
@@ -250,7 +250,7 @@ def CallPostEdit(_: bool, /) -> None:
     pass
 
 
-def LoadPackage(filename: str, flags: int = 0, force: bool = False) -> None:  # noqa: ARG001
+def LoadPackage(filename: str, flags: int = 0, force: bool = False) -> None:  # noqa: ARG001 # pyrefly: ignore[unused-parameter]
     load_package(filename, flags)
 
 
@@ -302,9 +302,8 @@ _default_object_repr = UObject.__repr__
 _default_struct_getattr = WrappedStruct.__getattr__
 _default_struct_setattr = WrappedStruct.__setattr__
 
-# Array looks a little weird since it's generic, just remember WrappedArray[Any] == WrappedArray
-_default_array_getitem = WrappedArray[Any].__getitem__
-_default_array_setitem = WrappedArray[Any].__setitem__
+_default_array_getitem = WrappedArray.__getitem__
+_default_array_setitem = WrappedArray.__setitem__
 
 _default_func_call = BoundFunction.__call__
 
@@ -627,7 +626,7 @@ def _boundfunc_call(self: BoundFunction, *args: Any, **kwargs: Any) -> Any:
 # Brand new compatibility methods
 
 
-@staticmethod
+@staticmethod  # pyrefly: ignore[invalid-decorator]
 def _uobject_find_objects_containing(StringLookup: str, /) -> list[UObject]:
     # Not implementing this properly, it's only used in three places with two sets of args, so just
     # give them what they actually want
@@ -651,7 +650,7 @@ def _uobject_get_object_name(obj: UObject, /) -> str:
     return output
 
 
-@staticmethod
+@staticmethod  # pyrefly: ignore[invalid-decorator]
 def _uobject_path_name(obj: UObject | None, /) -> str:
     if obj is None:
         return "None"
@@ -686,8 +685,8 @@ def _unreal_method_compat_handler() -> Generator[None]:
     WrappedStruct.__getattr__ = _struct_getattr  # pyrefly: ignore[method-assign]
     WrappedStruct.__setattr__ = _struct_setattr  # pyrefly: ignore[method-assign]
 
-    WrappedArray.__getitem__ = _array_getitem  # pyrefly: ignore[method-assign, bad-assignment]
-    WrappedArray.__setitem__ = _array_setitem  # pyrefly: ignore[method-assign, bad-assignment]
+    WrappedArray.__getitem__ = _array_getitem  # pyrefly: ignore[method-assign, bad-assignment]  # pyright: ignore[reportAttributeAccessIssue]
+    WrappedArray.__setitem__ = _array_setitem  # pyrefly: ignore[method-assign, bad-assignment]  # pyright: ignore[reportAttributeAccessIssue]
     BoundFunction.__call__ = _boundfunc_call  # pyrefly: ignore[method-assign]
 
     UObject.FindObjectsContaining = _uobject_find_objects_containing  # type: ignore
@@ -710,7 +709,7 @@ def _unreal_method_compat_handler() -> Generator[None]:
         WrappedStruct.__getattr__ = _default_struct_getattr  # pyrefly: ignore[method-assign]
         WrappedStruct.__setattr__ = _default_struct_setattr  # pyrefly: ignore[method-assign]
 
-        WrappedArray.__getitem__ = _default_array_getitem  # pyrefly: ignore[method-assign, bad-assignment]
+        WrappedArray.__getitem__ = _default_array_getitem  # pyrefly: ignore[method-assign]  # pyright: ignore[reportAttributeAccessIssue]
         WrappedArray.__setitem__ = _default_array_setitem  # pyrefly: ignore[method-assign]
         BoundFunction.__call__ = _default_func_call  # pyrefly: ignore[method-assign]
 

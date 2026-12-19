@@ -23,7 +23,7 @@ from .DeprecationHelper import NameChangeMsg, PrintWarning
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    from ModObjects import SDKMod
+    from .ModObjects import SDKMod
 
 __all__: tuple[str, ...] = (
     "Base",
@@ -64,13 +64,14 @@ class Value[T](Base):
 
 
 class Hidden[T](Value[T]):
+    @override
     def __init__(
         self,
         Caption: str,
         Description: str = "",
         StartingValue: T = None,
         *,
-        IsHidden: bool = True,  # noqa: ARG002
+        IsHidden: bool = True,
     ) -> None:
         self.Caption = Caption
         self.Description = Description
@@ -192,8 +193,10 @@ class Spinner(Value[str]):
         )
 
 
-class Boolean(Spinner, Value[bool]):  # pyright: ignore[reportGeneralTypeIssues]
+class Boolean(Spinner, Value[bool]):  # pyright: ignore[reportGeneralTypeIssues]  # pyrefly: ignore[invalid-inheritance]
+    # pyrefly: ignore[bad-override]
     StartingValue: bool
+    # pyrefly: ignore[bad-override-mutable-attribute]
     Choices: tuple[str, str]
 
     _current_value: bool
@@ -223,7 +226,7 @@ class Boolean(Spinner, Value[bool]):  # pyright: ignore[reportGeneralTypeIssues]
 
     @property
     @override
-    def CurrentValue(self) -> bool:
+    def CurrentValue(self) -> bool:  # pyrefly: ignore[bad-override-mutable-attribute]
         return self._current_value
 
     @CurrentValue.setter

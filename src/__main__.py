@@ -133,10 +133,10 @@ def init_ipykernel() -> None:
 
                 return wrapper
 
-            sys.stdout.write = make_double_wrapper(unreal_stdout.write, sys.stdout.write)
-            sys.stdout.flush = make_double_wrapper(unreal_stdout.flush, sys.stdout.flush)
-            sys.stderr.write = make_double_wrapper(unreal_stderr.write, sys.stderr.write)
-            sys.stderr.flush = make_double_wrapper(unreal_stderr.flush, sys.stderr.flush)
+            sys.stdout.write = make_double_wrapper(unreal_stdout.write, sys.stdout.write)  # pyrefly: ignore[missing-attribute]
+            sys.stdout.flush = make_double_wrapper(unreal_stdout.flush, sys.stdout.flush)  # pyrefly: ignore[missing-attribute]
+            sys.stderr.write = make_double_wrapper(unreal_stderr.write, sys.stderr.write)  # pyrefly: ignore[missing-attribute]
+            sys.stderr.flush = make_double_wrapper(unreal_stderr.flush, sys.stderr.flush)  # pyrefly: ignore[missing-attribute]
 
         IPKernelApp.init_io = init_io  # type: ignore
 
@@ -153,7 +153,7 @@ def init_ipykernel() -> None:
 
             lines: list[str] = []
             self.log.info = lines.append  # type: ignore
-            sys.__stdout__ = StringIO()
+            sys.__stdout__ = StringIO()  # type: ignore
 
             original_log_connection_info(self)
 
@@ -194,7 +194,7 @@ def get_all_mod_folders() -> Sequence[Path]:
         A sequence of mod folder paths.
     """
 
-    extra_folders = []
+    extra_folders: list[Path] = []
     with contextlib.suppress(TypeError):
         extra_folders = [
             Path(x) for x in unrealsdk.config.get("mod_manager", {}).get("extra_folders", [])
@@ -659,7 +659,7 @@ mods_to_import = find_mods_to_import(mod_folders)
 
 # Now see if we're allowed to use legacy compat - this may be in a `.sdkmod`
 try:
-    from legacy_compat import legacy_compat
+    from legacy_compat import legacy_compat  # pyrefly: ignore[unused-import]
 except ImportError:
     logging.warning("Legacy SDK Compatibility has been disabled")
     legacy_compat = None
@@ -683,7 +683,7 @@ for mod in mods_to_import:
 # Import any mod manager modules which have specific initialization order requirements.
 # Most modules are fine to get imported as a mod/by another mod, but we need to do a few manually.
 # Prefer to import these after console is ready so we can show errors
-import keybinds  # noqa: F401, E402  # pyright: ignore[reportUnusedImport]
+import keybinds  # noqa: F401, E402  # pyright: ignore[reportUnusedImport]  # pyrefly: ignore[unused-import]
 from mods_base.mod_list import register_base_mod  # noqa: E402
 
 import_mods(mods_to_import)
