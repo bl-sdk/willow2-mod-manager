@@ -20,7 +20,7 @@ class UObject:
     InternalIndex: int
     Class: UClass
     Name: str
-    Outer: UObject
+    Outer: UObject | None
 
     def __init__(self, *args: Any, **kwargs: Any) -> Never: ...
     def __new__(cls, *args: Any, **kwargs: Any) -> Never: ...

@@ -9,7 +9,9 @@ from mods_base import (
     KeybindOption,
     Mod,
     NestedOption,
+    ValueOption,
 )
+from ui_utils import OptionBox, OptionBoxButton
 from willow2_mod_menu.description import get_mod_description
 from willow2_mod_menu.options_menu import dangerous_reload_current_page
 
@@ -36,8 +38,8 @@ KEYBINDS_NAME = "$WillowMenu.MenuOptionDisplayNames.KeyBinds"
 KEYBINDS_DESC = "$WillowMenu.MenuOptionDisplayNames.KeyBindsDesc"
 RESET_KEYBINDS_NAME = "$WillowMenu.MenuOptionDisplayNames.ResetKeyBinds"
 RESET_KEYBINDS_DESC = "$WillowMenu.MenuOptionDisplayNames.ResetKeyBindsDesc"
-RESET_OPTIONS_NAME = "Reset Options"
-RESET_OPTIONS_DESCRIPTION = "Revert the options to their default settings."
+RESET_OPTIONS_NAME = "RESET OPTIONS"
+RESET_OPTIONS_DESC = "Revert the options to their default settings."
 
 DUMMY_ACTION = "DUMMY"
 
@@ -55,6 +57,50 @@ class ModOptionsDataProvider(OptionsDataProvider):
 
     def __post_init__(self) -> None:
         self.options = tuple(self.gen_options_list())
+
+    @staticmethod
+    def contains_resettable_option(options: Sequence[BaseOption]) -> bool:
+        """
+        Recursively checks if a list contains any resettable options.
+
+        Resettable options are all visible ValueOptions which *are not* KeybindOptions - keybind
+        resetting is separate.
+        Recurses into grouped and nested options, and does not include hidden options
+
+        Args:
+            options: The list of options to check.
+        """
+        return any(
+            not option.is_hidden
+            and (
+                (
+                    isinstance(option, (GroupedOption, NestedOption))
+                    and ModOptionsDataProvider.contains_resettable_option(option.children)
+                )
+                or (isinstance(option, ValueOption) and not isinstance(option, KeybindOption))
+            )
+            for option in options
+        )
+
+    def reset_mod_options(self) -> None:
+        """Resets this mod's options."""
+
+        def do_reset(options: Sequence[BaseOption]) -> None:
+            for opt in options:
+                if opt.is_hidden:
+                    continue
+                match opt:
+                    case KeybindOption():
+                        pass
+                    case ValueOption():
+                        opt.reset()
+                    case GroupedOption() | NestedOption():
+                        do_reset(opt.children)
+                    case _:
+                        pass
+
+        do_reset(self.options)
+        dangerous_reload_current_page()
 
     def gen_options_list(self) -> Iterator[BaseOption]:
         """
@@ -91,18 +137,21 @@ class ModOptionsDataProvider(OptionsDataProvider):
         display_options = list(self.mod.iter_display_options())
         yield from display_options
 
-        if self.has_value_options(display_options):
-
-            def on_reset(_: ButtonOption) -> None:
-                for mod_option in self.mod.options:
-                    mod_option.reset()
-
-                dangerous_reload_current_page()
-
+        if self.contains_resettable_option(display_options):
             yield ButtonOption(
                 RESET_OPTIONS_NAME,
-                description=RESET_OPTIONS_DESCRIPTION,
-                on_press=on_reset,
+                description=RESET_OPTIONS_DESC,
+                on_press=lambda _: OptionBox(
+                    title="Reset Options",
+                    message=(
+                        "Are you sure you want to reset your options to their defaults?\n\nThis"
+                        " includes options in nested menus."
+                    ),
+                    buttons=(OptionBoxButton("Yes"), OptionBoxButton("No")),
+                    on_select=lambda _, button: (
+                        self.reset_mod_options() if button.name == "Yes" else None
+                    ),
+                ).show(),
             )
 
     @staticmethod
@@ -267,6 +316,6 @@ class ModOptionsDataProvider(OptionsDataProvider):
     @override
     def handle_reset_keybinds(self) -> None:
         for keybind in self.drawn_keybinds.values():
-            if not keybind.is_rebindable:
+            if keybind.is_hidden:
                 continue
-            keybind.value = keybind.default_value
+            keybind.reset()
